@@ -5,7 +5,7 @@ import { useToast } from '../ToastContext'
 import type { Grade, Material, VisionScanLog } from '../types'
 import { EmptyRow, PageTitle, Panel } from '../ui'
 
-const DEFAULT_BRIDGE_URL = 'http://localhost:8000/api/vision'
+const DEFAULT_BRIDGE_URL = 'https://vision-relay-production.up.railway.app/api/vision'
 
 function formatFullTimestamp(iso: string) {
   return new Date(iso).toLocaleString('en-IN', {
