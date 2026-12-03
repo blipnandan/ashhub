@@ -1,5 +1,5 @@
 {
-  "name": "cab-os",
+  "name": "ashhub",
   "private": true,
   "version": "1.0.0",
   "type": "module",
@@ -9,14 +9,20 @@
     "preview": "vite preview --host 0.0.0.0"
   },
   "dependencies": {
+    "@googlemaps/js-api-loader": "^2.0.2",
+    "@googlemaps/markerclusterer": "^2.5.3",
+    "@zxing/browser": "^0.1.5",
     "leaflet": "^1.9.4",
     "qrcode": "^1.5.4",
     "react": "^19.1.0",
     "react-dom": "^19.1.0",
-    "react-leaflet": "^5.0.0"
+    "react-leaflet": "^5.0.0",
+    "react-router-dom": "^7.6.2",
+    "zustand": "^5.0.5"
   },
   "devDependencies": {
     "@tailwindcss/vite": "^4.3.5",
+    "@types/google.maps": "^3.58.1",
     "@types/leaflet": "^1.9.16",
     "@types/qrcode": "^1.5.5",
     "@types/react": "^19.1.6",

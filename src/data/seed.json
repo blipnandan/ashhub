@@ -1,0 +1,66 @@
+{
+  "indiaContext": [
+    { "label": "Sugarcane output (2025–26)", "value": "500 MMT" },
+    { "label": "Bagasse", "value": "~100–105 MMT" },
+    { "label": "Thermal / industrial ash", "value": "340.11 MMT/yr" },
+    { "label": "Brick kilns", "value": "100,000+" },
+    { "label": "Grossly Polluting Industries", "value": "3,186" }
+  ],
+  "plants": [
+    { "id": "kudgi", "name": "Kudgi", "kind": "plant", "address": "Kudgi Thermal Power Station, approximate marker", "position": { "lat": 16.18, "lng": 75.99 }, "demo": true },
+    { "id": "rtps", "name": "RTPS", "kind": "plant", "address": "Raichur Thermal Power Station, approximate marker", "position": { "lat": 16.29, "lng": 77.35 }, "demo": true },
+    { "id": "ytps", "name": "YTPS", "kind": "plant", "address": "Yermarus Thermal Power Station, approximate marker", "position": { "lat": 16.2, "lng": 77.33 }, "demo": true },
+    { "id": "btps", "name": "BTPS", "kind": "plant", "address": "Ballari Thermal Power Station, approximate marker", "position": { "lat": 15.2, "lng": 76.65 }, "demo": true },
+    { "id": "toranagallu", "name": "Toranagallu", "kind": "plant", "address": "Toranagallu power plant, approximate marker", "position": { "lat": 15.17, "lng": 76.83 }, "demo": true },
+    { "id": "mill-01", "name": "Mill cluster 01", "kind": "mill", "address": "Schematic sugar-mill cluster, location not specified in source", "position": { "lat": 16.03, "lng": 76.31 }, "demo": true },
+    { "id": "mill-02", "name": "Mill cluster 02", "kind": "mill", "address": "Schematic sugar-mill cluster, location not specified in source", "position": { "lat": 16.15, "lng": 76.83 }, "demo": true },
+    { "id": "mill-03", "name": "Mill cluster 03", "kind": "mill", "address": "Schematic sugar-mill cluster, location not specified in source", "position": { "lat": 15.88, "lng": 77.16 }, "demo": true },
+    { "id": "mill-04", "name": "Mill cluster 04", "kind": "mill", "address": "Schematic sugar-mill cluster, location not specified in source", "position": { "lat": 15.56, "lng": 76.38 }, "demo": true },
+    { "id": "mill-05", "name": "Mill cluster 05", "kind": "mill", "address": "Schematic sugar-mill cluster, location not specified in source", "position": { "lat": 15.65, "lng": 76.86 }, "demo": true }
+  ],
+  "batches": [
+    { "id": "CAB-DEMO-001", "material": "ash", "sourceId": "kudgi", "weightTonnes": 18.5, "metrics": { "loiPercent": 4.2, "moisturePercent": 7.5, "silicaAluminaRatio": 2.1, "salinity": 0.3 }, "profile": { "carbon": "low", "silica": "high", "salinity": "other", "ashCharacter": "oxidized" }, "grade": "A", "product": "Eco-Bricks", "status": "Listed", "createdAt": "2026-11-28T09:00:00+05:30" },
+    { "id": "CAB-DEMO-002", "material": "ash", "sourceId": "rtps", "weightTonnes": 22.0, "metrics": { "loiPercent": 3.8, "moisturePercent": 6.2, "silicaAluminaRatio": 2.3, "salinity": 0.4 }, "profile": { "carbon": "low", "silica": "high", "salinity": "other", "ashCharacter": "oxidized" }, "grade": "A", "product": "Pavers", "status": "Listed", "createdAt": "2026-11-28T10:00:00+05:30" },
+    { "id": "CAB-DEMO-003", "material": "ash", "sourceId": "ytps", "weightTonnes": 16.0, "metrics": { "loiPercent": 4.5, "moisturePercent": 8.0, "silicaAluminaRatio": 2.0, "salinity": 0.2 }, "profile": { "carbon": "low", "silica": "high", "salinity": "other", "ashCharacter": "oxidized" }, "grade": "A", "product": "Eco-Bricks", "status": "Listed", "createdAt": "2026-11-28T11:00:00+05:30" },
+    { "id": "CAB-DEMO-004", "material": "ash", "sourceId": "btps", "weightTonnes": 14.0, "metrics": { "loiPercent": 5.0, "moisturePercent": 7.0, "silicaAluminaRatio": 2.2, "salinity": 0.3 }, "profile": { "carbon": "low", "silica": "high", "salinity": "other", "ashCharacter": "oxidized" }, "grade": "A", "product": "Pavers", "status": "Listed", "createdAt": "2026-11-28T12:00:00+05:30" },
+    { "id": "CAB-DEMO-005", "material": "bagasse", "sourceId": "mill-01", "weightTonnes": 7.5, "metrics": { "loiPercent": 18.0, "moisturePercent": 22.0, "silicaAluminaRatio": 0.8, "salinity": 0.5 }, "profile": { "carbon": "moderate", "silica": "other", "salinity": "low", "ashCharacter": "other" }, "grade": "B", "product": "Biodegradable Pots", "status": "Listed", "createdAt": "2026-11-28T13:00:00+05:30" },
+    { "id": "CAB-DEMO-006", "material": "ash", "sourceId": "toranagallu", "weightTonnes": 11.0, "metrics": { "loiPercent": 13.0, "moisturePercent": 9.0, "silicaAluminaRatio": 1.4, "salinity": 0.6 }, "profile": { "carbon": "moderate", "silica": "other", "salinity": "low", "ashCharacter": "other" }, "grade": "B", "product": "Pond Blankets", "status": "Listed", "createdAt": "2026-11-28T14:00:00+05:30" },
+    { "id": "CAB-DEMO-007", "material": "bagasse", "sourceId": "mill-03", "weightTonnes": 6.0, "metrics": { "loiPercent": 20.0, "moisturePercent": 24.0, "silicaAluminaRatio": 0.7, "salinity": 0.4 }, "profile": { "carbon": "moderate", "silica": "other", "salinity": "low", "ashCharacter": "other" }, "grade": "B", "product": "Biodegradable Pots", "status": "Listed", "createdAt": "2026-11-28T15:00:00+05:30" },
+    { "id": "CAB-DEMO-008", "material": "ash", "sourceId": "rtps", "weightTonnes": 9.5, "metrics": { "loiPercent": 28.0, "moisturePercent": 8.0, "silicaAluminaRatio": 1.1, "salinity": 1.2 }, "profile": { "carbon": "high", "silica": "other", "salinity": "other", "ashCharacter": "partially-combusted" }, "grade": "C", "product": "Filtration Cartridges", "status": "Listed", "createdAt": "2026-11-28T16:00:00+05:30" },
+    { "id": "CAB-DEMO-009", "material": "bagasse", "sourceId": "mill-02", "weightTonnes": 4.0, "metrics": { "loiPercent": 32.0, "moisturePercent": 11.0, "silicaAluminaRatio": 0.9, "salinity": 0.8 }, "profile": { "carbon": "high", "silica": "other", "salinity": "other", "ashCharacter": "partially-combusted" }, "grade": "C", "product": "Dehydration Pods", "status": "Listed", "createdAt": "2026-11-28T17:00:00+05:30" },
+    { "id": "CAB-DEMO-010", "material": "ash", "sourceId": "btps", "weightTonnes": 8.0, "metrics": { "loiPercent": 25.0, "moisturePercent": 10.0, "silicaAluminaRatio": 1.3, "salinity": 1.1 }, "profile": { "carbon": "high", "silica": "other", "salinity": "other", "ashCharacter": "partially-combusted" }, "grade": "C", "product": "Filtration Cartridges", "status": "Listed", "createdAt": "2026-11-28T18:00:00+05:30" },
+    { "id": "CAB-DEMO-011", "material": "ash", "sourceId": "kudgi", "weightTonnes": 12.0, "metrics": { "loiPercent": 4.0, "moisturePercent": 7.0, "silicaAluminaRatio": 2.2, "salinity": 0.3 }, "profile": { "carbon": "low", "silica": "high", "salinity": "other", "ashCharacter": "oxidized" }, "grade": "A", "product": "Eco-Bricks", "status": "Stored", "createdAt": "2026-11-29T09:00:00+05:30" },
+    { "id": "CAB-DEMO-012", "material": "bagasse", "sourceId": "mill-04", "weightTonnes": 5.5, "metrics": { "loiPercent": 17.0, "moisturePercent": 21.0, "silicaAluminaRatio": 0.8, "salinity": 0.5 }, "profile": { "carbon": "moderate", "silica": "other", "salinity": "low", "ashCharacter": "other", "bagasseRoute": "B" }, "grade": "B", "product": "Pond Blankets", "status": "Collected", "createdAt": "2026-11-29T10:00:00+05:30" },
+    { "id": "CAB-DEMO-013", "material": "ash", "sourceId": "ytps", "weightTonnes": 10.0, "metrics": { "loiPercent": 29.0, "moisturePercent": 9.0, "silicaAluminaRatio": 1.0, "salinity": 1.2 }, "profile": { "carbon": "high", "silica": "other", "salinity": "other", "ashCharacter": "partially-combusted" }, "grade": "C", "product": "Dehydration Pods", "status": "At Hub", "createdAt": "2026-11-29T11:00:00+05:30" },
+    { "id": "CAB-DEMO-014", "material": "bagasse", "sourceId": "mill-05", "weightTonnes": 4.5, "metrics": { "loiPercent": 19.0, "moisturePercent": 23.0, "silicaAluminaRatio": 0.7, "salinity": 0.4 }, "profile": { "carbon": "moderate", "silica": "other", "salinity": "low", "ashCharacter": "other" }, "grade": "B", "product": "Biodegradable Pots", "status": "Collected", "createdAt": "2026-11-29T12:00:00+05:30" },
+    { "id": "CAB-DEMO-015", "material": "ash", "sourceId": "kudgi", "weightTonnes": 13.5, "metrics": { "loiPercent": 3.9, "moisturePercent": 6.5, "silicaAluminaRatio": 2.4, "salinity": 0.2 }, "profile": { "carbon": "low", "silica": "high", "salinity": "other", "ashCharacter": "oxidized" }, "grade": "A", "product": "Pavers", "status": "Processed", "createdAt": "2026-11-29T13:00:00+05:30" },
+    { "id": "CAB-DEMO-016", "material": "ash", "sourceId": "toranagallu", "weightTonnes": 6.0, "metrics": { "loiPercent": 26.0, "moisturePercent": 8.0, "silicaAluminaRatio": 1.2, "salinity": 1.0 }, "profile": { "carbon": "high", "silica": "other", "salinity": "other", "ashCharacter": "partially-combusted" }, "grade": "C", "product": "Filtration Cartridges", "status": "Sold", "createdAt": "2026-11-29T14:00:00+05:30" },
+    { "id": "CAB-DEMO-017", "material": "bagasse", "sourceId": "mill-02", "weightTonnes": 3.5, "metrics": { "loiPercent": 16.0, "moisturePercent": 20.0, "silicaAluminaRatio": 0.7, "salinity": 0.4 }, "profile": { "carbon": "moderate", "silica": "other", "salinity": "low", "ashCharacter": "other" }, "grade": "B", "product": "Pond Blankets", "status": "Delivered", "createdAt": "2026-11-29T15:00:00+05:30" },
+    { "id": "CAB-DEMO-018", "material": "ash", "sourceId": "rtps", "weightTonnes": 15.0, "metrics": { "loiPercent": 4.3, "moisturePercent": 7.1, "silicaAluminaRatio": 2.1, "salinity": 0.3 }, "profile": { "carbon": "low", "silica": "high", "salinity": "other", "ashCharacter": "oxidized" }, "grade": "A", "product": "Eco-Bricks", "status": "Generated", "createdAt": "2026-11-30T09:00:00+05:30" }
+  ],
+  "listings": [
+    { "id": "LIST-001", "batchId": "CAB-DEMO-001", "product": "Eco-Bricks", "grade": "A", "quantity": 18.5, "unit": "tonne", "priceDemo": 7800, "available": true },
+    { "id": "LIST-002", "batchId": "CAB-DEMO-002", "product": "Pavers", "grade": "A", "quantity": 22.0, "unit": "tonne", "priceDemo": 8200, "available": true },
+    { "id": "LIST-003", "batchId": "CAB-DEMO-003", "product": "Eco-Bricks", "grade": "A", "quantity": 16.0, "unit": "tonne", "priceDemo": 7600, "available": true },
+    { "id": "LIST-004", "batchId": "CAB-DEMO-004", "product": "Pavers", "grade": "A", "quantity": 14.0, "unit": "tonne", "priceDemo": 8100, "available": true },
+    { "id": "LIST-005", "batchId": "CAB-DEMO-005", "product": "Biodegradable Pots", "grade": "B", "quantity": 750, "unit": "unit", "priceDemo": 18, "available": true },
+    { "id": "LIST-006", "batchId": "CAB-DEMO-006", "product": "Pond Blankets", "grade": "B", "quantity": 11.0, "unit": "tonne", "priceDemo": 5400, "available": true },
+    { "id": "LIST-007", "batchId": "CAB-DEMO-007", "product": "Biodegradable Pots", "grade": "B", "quantity": 620, "unit": "unit", "priceDemo": 22, "available": true },
+    { "id": "LIST-008", "batchId": "CAB-DEMO-008", "product": "Filtration Cartridges", "grade": "C", "quantity": 480, "unit": "unit", "priceDemo": 310, "available": true },
+    { "id": "LIST-009", "batchId": "CAB-DEMO-009", "product": "Dehydration Pods", "grade": "C", "quantity": 360, "unit": "unit", "priceDemo": 185, "available": true },
+    { "id": "LIST-010", "batchId": "CAB-DEMO-010", "product": "Filtration Cartridges", "grade": "C", "quantity": 520, "unit": "unit", "priceDemo": 295, "available": true }
+  ],
+  "pickupRequests": [
+    { "id": "PICK-001", "village": "Village collection 01", "sourceId": "mill-01", "weightTonnes": 2.5, "status": "Open", "batchId": null, "acceptedBy": null, "demo": true },
+    { "id": "PICK-002", "village": "Village collection 02", "sourceId": "mill-02", "weightTonnes": 1.8, "status": "Open", "batchId": null, "acceptedBy": null, "demo": true },
+    { "id": "PICK-003", "village": "Village collection 03", "sourceId": "mill-03", "weightTonnes": 3.2, "status": "Accepted", "batchId": null, "acceptedBy": "Demo operator", "demo": true },
+    { "id": "PICK-004", "village": "Village collection 04", "sourceId": "mill-04", "weightTonnes": 1.4, "status": "Picked Up", "batchId": "CAB-DEMO-012", "acceptedBy": "Demo operator", "demo": true }
+  ],
+  "ponds": [
+    { "id": "POND-KUDGI", "plantId": "kudgi", "name": "Ash pond", "fillPercent": null, "risk": "unrated", "updatedAt": null },
+    { "id": "POND-RTPS", "plantId": "rtps", "name": "Ash pond", "fillPercent": null, "risk": "unrated", "updatedAt": null },
+    { "id": "POND-YTPS", "plantId": "ytps", "name": "Ash pond", "fillPercent": null, "risk": "unrated", "updatedAt": null },
+    { "id": "POND-BTPS", "plantId": "btps", "name": "Ash pond", "fillPercent": null, "risk": "unrated", "updatedAt": null },
+    { "id": "POND-TORANAGALLU", "plantId": "toranagallu", "name": "Ash pond", "fillPercent": null, "risk": "unrated", "updatedAt": null }
+  ]
+}
