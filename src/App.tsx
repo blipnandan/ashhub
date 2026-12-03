@@ -15,6 +15,7 @@ const OperatorScreen = lazy(() => import('./screens/Operator'))
 const BuyerScreen = lazy(() => import('./screens/Buyer'))
 const OrdersScreen = lazy(() => import('./screens/Buyer').then((module) => ({ default: module.OrdersScreen })))
 const PassportScreen = lazy(() => import('./screens/Passport'))
+const PhotoLogScreen = lazy(() => import('./screens/PhotoLog'))
 const LiveMapScreen = lazy(() => import('./screens/Shared').then((module) => ({ default: module.LiveMapScreen })))
 const ModulesScreen = lazy(() => import('./screens/Shared').then((module) => ({ default: module.ModulesScreen })))
 const RegulatorScreen = lazy(() => import('./screens/Shared').then((module) => ({ default: module.RegulatorScreen })))
@@ -46,6 +47,7 @@ function Workspace() {
   const roleIndex = roleOptions.findIndex((item) => item.value === role)
   const nextRole = roleOptions[(roleIndex + 1) % roleOptions.length]
   const sharedNavigation = [
+    { label: 'Photo log', to: '/photo-log' },
     { label: 'Live map', to: '/live-map' },
     { label: 'Passport lookup', to: '/passport' },
     { label: 'Regulator view', to: '/regulator' },
@@ -119,6 +121,7 @@ function Workspace() {
                 <Route path="/buyer" element={<BuyerScreen />} />
                 <Route path="/buyer/orders" element={<OrdersScreen />} />
                 <Route path="/live-map" element={<LiveMapScreen />} />
+                <Route path="/photo-log" element={<PhotoLogScreen />} />
                 <Route path="/passport" element={<PassportScreen />} />
                 <Route path="/regulator" element={<RegulatorScreen />} />
                 <Route path="/modules" element={<ModulesScreen />} />

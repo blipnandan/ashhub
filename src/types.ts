@@ -123,3 +123,16 @@ export type RouteResult = {
   cachedAt: string
   source: 'google' | 'osrm' | 'estimated' | 'straight-line'
 }
+export type VisionScanLog = {
+  id: string
+  material: Material
+  grade: Grade
+  gradeLabel: string
+  matchPercent: number
+  lightnessL: number
+  edgeTexture: number
+  glossPercent: number
+  photoDataUrl: string
+  capturedAt: string
+  source: string
+}

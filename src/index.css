@@ -652,3 +652,85 @@ MIT License, Copyright (c) Afif13  - https://github.com/Afif13 , https://github.
   .certificate-screen .panel { break-inside: avoid; background: white; }
   .certificate-screen .page-title h1 { font-size: 24px; }
 }
+
+.photo-log-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.15fr) minmax(260px, .85fr);
+  gap: 12px;
+}
+.photo-log-controls, .photo-log-sync {
+  display: grid;
+  gap: 10px;
+  padding: 11px;
+}
+.photo-log-controls label, .photo-log-sync label {
+  display: grid;
+  gap: 4px;
+  color: #343a35;
+  font-size: 10px;
+  font-weight: 600;
+}
+.photo-log-controls select, .photo-log-sync input[type="url"] {
+  width: 100%;
+  min-height: 34px;
+  padding: 6px 8px;
+  color: var(--ash);
+  background: #f6f1e5;
+  border: 1px solid #888c85;
+  border-radius: 2px;
+  font-size: 11px;
+}
+.photo-log-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.photo-log-check {
+  display: flex !important;
+  align-items: center;
+  gap: 8px;
+  font-weight: 500 !important;
+}
+.photo-log-check input {
+  width: auto;
+  min-height: 0;
+}
+.photo-log-video {
+  display: none;
+  width: 100%;
+  max-height: 240px;
+  background: var(--ash);
+  object-fit: cover;
+  border-top: 1px solid var(--line);
+}
+.photo-log-video.active {
+  display: block;
+}
+.photo-log-table {
+  min-width: 720px;
+}
+.photo-log-thumb-btn {
+  padding: 0;
+  border: 1px solid var(--line);
+  border-radius: 2px;
+  background: transparent;
+  line-height: 0;
+}
+.photo-log-thumb {
+  width: 108px;
+  height: 81px;
+  object-fit: cover;
+  display: block;
+}
+.photo-log-modal {
+  width: min(520px, 100%);
+}
+.photo-log-zoom-img {
+  width: 100%;
+  margin-top: 12px;
+  border: 1px solid var(--line);
+  display: block;
+}
+@media (max-width: 900px) {
+  .photo-log-grid { grid-template-columns: minmax(0, 1fr); }
+}

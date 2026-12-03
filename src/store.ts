@@ -18,6 +18,7 @@ import type {
   Pond,
   Role,
   RouteResult,
+  VisionScanLog,
 } from './types'
 
 type SeedBatch = Omit<Batch, 'sourceName' | 'position' | 'custody' | 'demo'>
@@ -127,6 +128,7 @@ type AshhubState = {
   orders: Order[]
   earnings: Earning[]
   distanceCache: Record<string, RouteResult>
+  visionLogs: VisionScanLog[]
   role: Role | null
   setRole: (role: Role | null) => void
   addPlant: (plant: Omit<Facility, 'id' | 'demo'>) => Facility
@@ -141,6 +143,8 @@ type AshhubState = {
   addEarning: (runId: string, amount: number) => void
   setPondReading: (id: string, fillPercent: number) => void
   cacheDistance: (key: string, result: RouteResult) => void
+  addVisionLog: (entry: Omit<VisionScanLog, 'id'> & { id?: string }) => VisionScanLog
+  removeVisionLog: (id: string) => void
 }
 
 export const useAshhub = create<AshhubState>()(
@@ -156,6 +160,7 @@ export const useAshhub = create<AshhubState>()(
       orders: seededOrders,
       earnings: [],
       distanceCache: {},
+      visionLogs: [],
       role: null,
       setRole: (role) => set({ role }),
       addPlant: (input) => {
@@ -342,10 +347,27 @@ export const useAshhub = create<AshhubState>()(
       },
       cacheDistance: (key, result) =>
         set((state) => ({ distanceCache: { ...state.distanceCache, [key]: result } })),
+      addVisionLog: (input) => {
+        const entry: VisionScanLog = {
+          ...input,
+          id: input.id && input.id.trim() ? input.id.trim() : makeId('SCAN'),
+        }
+        set((state) => {
+          if (state.visionLogs.some((item) => item.id === entry.id)) {
+            return state
+          }
+          return { visionLogs: [entry, ...state.visionLogs].slice(0, 60) }
+        })
+        return entry
+      },
+      removeVisionLog: (id) =>
+        set((state) => ({
+          visionLogs: state.visionLogs.filter((item) => item.id !== id),
+        })),
     }),
     {
       name: 'ashhub-local-v1',
-      version: 3,
+      version: 4,
       storage: createJSONStorage(() => localStorage),
       migrate: (persistedState) => {
         const persisted = persistedState && typeof persistedState === 'object' && !Array.isArray(persistedState)
@@ -387,6 +409,7 @@ export const useAshhub = create<AshhubState>()(
           ...(batches ? { batches } : {}),
           ...(pickupRequests ? { pickupRequests } : {}),
           ...(ponds ? { ponds } : {}),
+          visionLogs: persisted.visionLogs ?? [],
           orders: [...demoOrders, ...existingOrders],
         }
       },
