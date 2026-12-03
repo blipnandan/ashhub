@@ -3,6 +3,9 @@ import react from '@vitejs/plugin-react'
 import { defineConfig } from 'vite'
 
 export default defineConfig({
-  base: process.env.GITHUB_ACTIONS === 'true' ? '/canehub/' : '/',
+  base:
+    process.env.GITHUB_ACTIONS === 'true'
+      ? `/${(process.env.GITHUB_REPOSITORY ?? 'blipnandan/canehub').split('/')[1]}/`
+      : '/',
   plugins: [react(), tailwindcss()],
 })
