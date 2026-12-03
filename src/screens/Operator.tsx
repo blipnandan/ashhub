@@ -6,6 +6,7 @@ import { useAshhub, orderStatusFor } from '../store'
 import { useToast } from '../ToastContext'
 import type { LatLng, PickupRequest } from '../types'
 import { MapDrawer, MetricStrip, PageTitle, Panel, StatusTag, formatTimestamp } from '../ui'
+import { optimizeStopsByProximity, straightLineRoute } from '../geo'
 
 function useDeviceLocation(onPosition: (position: LatLng) => void, onError: (message: string) => void) {
   return () => {
@@ -73,18 +74,18 @@ export default function OperatorScreen() {
   const orders = useAshhub((state) => state.orders)
   const setBatchStatus = useAshhub((state) => state.setBatchStatus)
   const showToast = useToast()
-  const [origin, setOrigin] = useState<LatLng | null>(null)
-  const [hub, setHub] = useState<LatLng | null>(null)
+  const [origin, setOrigin] = useState<LatLng | null>(() => plants.find((site) => site.id === 'mill-03')?.position ?? null)
+  const [hub, setHub] = useState<LatLng | null>(() => plants.find((site) => site.id === 'rtps')?.position ?? null)
   const [pinTarget, setPinTarget] = useState<'operator' | 'hub'>('operator')
   const [selectedMarker, setSelectedMarker] = useState<MapMarker | null>(null)
-  const { activeRoute, calculate } = useRoutes()
+  const { activeRoute, calculate, setActiveRoute } = useRoutes()
   const mapMarkers = useMemo(() => {
     const shared = makeMapMarkers(plants, batches, pickups)
-    if (origin) shared.push({ id: 'operator-origin', name: 'Bio-Cart location', kind: 'pickup', position: origin })
+    if (origin) shared.push({ id: 'operator-origin', name: 'Shakti Fleet BC-04', kind: 'pickup', position: origin })
     if (hub) shared.push({ id: 'hub-location', name: 'Co-located hub', kind: 'plant', position: hub })
     return shared
   }, [plants, batches, pickups, origin, hub])
-  const acceptedStops = pickups.filter((pickup) => pickup.status === 'Accepted')
+  const acceptedStops = useMemo(() => pickups.filter((pickup) => pickup.status === 'Accepted'), [pickups])
   const inboundTonnes = pickups
     .filter((pickup) => pickup.status === 'Accepted' || pickup.status === 'Picked Up')
     .reduce((sum, pickup) => sum + pickup.weightTonnes, 0)
@@ -95,7 +96,16 @@ export default function OperatorScreen() {
   }))).filter((line) => line.status !== 'Delivered')
   const routeOrigin = origin ? { id: 'operator-origin', position: origin } : null
   const routeHub = hub ? { id: 'hub', position: hub } : null
-  const setMyLocation = useDeviceLocation(setOrigin, showToast)
+  const demoRoute = useMemo(() => {
+    if (!origin || !hub) return null
+    const stops = optimizeStopsByProximity(origin, acceptedStops.map((pickup) => pickup.position))
+    return straightLineRoute('operator-origin', origin, 'hub', hub, stops)
+  }, [acceptedStops, hub, origin])
+  const displayedRoute = activeRoute ?? demoRoute
+  const setMyLocation = useDeviceLocation((position) => {
+    setOrigin(position)
+    setActiveRoute(null)
+  }, showToast)
 
   const buildRoute = async () => {
     if (!routeOrigin || !routeHub) {
@@ -117,7 +127,7 @@ export default function OperatorScreen() {
 
   return (
     <div className="screen-stack">
-      <PageTitle eyebrow="Bio-Cart operator" title="Route desk" detail="Bagasse inbound / graded products outbound" />
+      <PageTitle eyebrow="Logistics Partner" title="Route desk" detail="Shakti Fleet BC-04 / village bagasse inbound / Grade A blocks + Grade B pond blankets outbound" />
       <MetricStrip items={[
         { label: 'Open pickups', value: String(pickups.filter((pickup) => pickup.status === 'Open').length) },
         { label: 'Accepted stops', value: String(acceptedStops.length) },
@@ -145,12 +155,12 @@ export default function OperatorScreen() {
           </Panel>
           <Panel title="Route pins" meta={<span className="demo-label">Click map to set</span>}>
             <div className="toggle-row" role="group" aria-label="Map pin type">
-              <button type="button" aria-pressed={pinTarget === 'operator'} onClick={() => setPinTarget('operator')}>Operator location</button>
+              <button type="button" aria-pressed={pinTarget === 'operator'} onClick={() => setPinTarget('operator')}>Fleet location</button>
               <button type="button" aria-pressed={pinTarget === 'hub'} onClick={() => setPinTarget('hub')}>Hub</button>
               <button type="button" className="text-button" onClick={setMyLocation}>Use GPS</button>
             </div>
             <div className="route-coordinates">
-              <span>Operator <code>{origin ? `${origin.lat.toFixed(4)}, ${origin.lng.toFixed(4)}` : 'Pin required'}</code></span>
+              <span>Fleet <code>{origin ? `${origin.lat.toFixed(4)}, ${origin.lng.toFixed(4)}` : 'Pin required'}</code></span>
               <span>Hub <code>{hub ? `${hub.lat.toFixed(4)}, ${hub.lng.toFixed(4)}` : 'Pin required'}</code></span>
             </div>
             <button type="button" className="button button-dark" onClick={() => void buildRoute()}>Optimize accepted stops</button>
@@ -161,17 +171,17 @@ export default function OperatorScreen() {
               <div><span>Outbound</span><strong>{outboundProducts.length} product lines</strong></div>
               {outboundProducts.slice(0, 5).map((line) => (
                 <div key={`${line.orderId}-${line.batchId}`}>
-                  <span>{line.product}<small>{line.orderId} / {line.status}</small></span>
+                  <span>Grade {line.grade} / {line.product}<small>{line.orderId} / {line.status}</small></span>
                   <strong>{line.quantity} {line.unit}</strong>
                 </div>
               ))}
               {!outboundProducts.length && <small>No outbound order loads</small>}
             </div>
-            {activeRoute && (
+            {displayedRoute && (
               <div className="route-result" role="status">
-                <strong>{activeRoute.distanceKm.toFixed(1)} km</strong>
-                <span>{activeRoute.durationSeconds === null ? 'Road ETA needs Google Routes' : `${Math.round(activeRoute.durationSeconds / 60)} min`}</span>
-                <small>{activeRoute.source === 'google' ? 'Google road route' : 'Schematic straight-line route'}</small>
+                <strong>{displayedRoute.distanceKm.toFixed(1)} km</strong>
+                <span>{displayedRoute.durationSeconds === null ? 'Road ETA unavailable' : `${Math.round(displayedRoute.durationSeconds / 60)} min`}</span>
+                <small>{displayedRoute.source === 'osrm' ? 'OSRM road route' : displayedRoute.source === 'estimated' ? 'Offline estimate' : displayedRoute.source === 'google' ? 'Google road route' : 'Schematic straight-line route'}</small>
               </div>
             )}
           </Panel>
@@ -183,17 +193,21 @@ export default function OperatorScreen() {
               center={origin ?? hub ?? plants[0]?.position}
               selectedMarkerId={selectedMarker?.id}
               onMarkerSelect={setSelectedMarker}
-              onPinSelect={(position) => pinTarget === 'operator' ? setOrigin(position) : setHub(position)}
-              route={activeRoute}
+              onPinSelect={(position) => {
+                if (pinTarget === 'operator') setOrigin(position)
+                else setHub(position)
+                setActiveRoute(null)
+              }}
+              route={displayedRoute}
               className="operator-map"
               onMapError={showToast}
             />
             <MapDrawer marker={selectedMarker} onClose={() => setSelectedMarker(null)} />
           </Panel>
-          <Panel title="Buyer deliveries" meta={<span>{orders.length} orders</span>}>
+          <Panel title="Outbound deliveries" meta={<span>{orders.length} orders</span>}>
             <div className="table-scroll">
               <table className="data-table compact-table">
-                <thead><tr><th>Order</th><th>Batch</th><th>Buyer status</th><th>Action</th></tr></thead>
+                <thead><tr><th>Order</th><th>Batch</th><th>Delivery status</th><th>Action</th></tr></thead>
                 <tbody>
                   {orders.flatMap((order) => order.lines.map((line) => {
                     const batch = batches.find((item) => item.id === line.batchId)

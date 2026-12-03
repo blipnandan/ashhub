@@ -30,6 +30,31 @@ export function straightLineRoute(
   }
 }
 
+export function estimatedRoadRoute(
+  originId: string,
+  origin: LatLng,
+  destinationId: string,
+  destination: LatLng,
+  stops: LatLng[] = [],
+): RouteResult {
+  const path = [origin, ...stops, destination]
+  const straightDistance = path.slice(1).reduce(
+    (sum, point, index) => sum + distanceKm(path[index], point),
+    0,
+  )
+  const distance = straightDistance * 1.28
+  const durationMinutes = Math.round((distance / 45) * 60)
+  return {
+    originId,
+    destinationId,
+    distanceKm: distance,
+    durationSeconds: durationMinutes * 60,
+    path,
+    cachedAt: new Date().toISOString(),
+    source: 'estimated',
+  }
+}
+
 export function optimizeStopsByProximity(origin: LatLng, stops: LatLng[]): LatLng[] {
   const remaining = [...stops]
   const ordered: LatLng[] = []
@@ -52,7 +77,7 @@ export function formatDistance(kilometers: number): string {
 }
 
 export function formatDuration(seconds: number | null): string {
-  if (seconds === null) return 'Road ETA needs Google Routes'
+  if (seconds === null) return 'Road ETA unavailable'
   const minutes = Math.round(seconds / 60)
   const hours = Math.floor(minutes / 60)
   const remainder = minutes % 60

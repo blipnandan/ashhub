@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react'
 import MapView, { type MapMarker } from '../MapView'
 import { useRoutes } from '../hooks/useRoutes'
-import { distanceKm, formatDistance, formatDuration } from '../geo'
+import { distanceKm, formatDistance } from '../geo'
 import { makeHeatZones, makeMapMarkers } from '../mapData'
 import { useAshhub } from '../store'
 import { useToast } from '../ToastContext'
@@ -43,14 +43,12 @@ export function LiveMapScreen() {
   const calculateAllRoutes = async () => {
     if (!selectedPlant) return
     setCalculating(true)
-    let completed = 0
     try {
-      for (const mill of mills) {
-        const result = await calculate(selectedPlant, mill)
-        if (result.source !== 'google') break
-        completed += 1
-      }
-      if (completed === mills.length) showToast(`${completed} road routes cached.`)
+      const results = await Promise.all(mills.map((mill) => calculate(selectedPlant, mill, [], false)))
+      const estimated = results.filter((result) => result.source === 'estimated' || result.source === 'straight-line').length
+      showToast(`${results.length} routes ready; ${estimated} offline estimates.`)
+    } catch (error) {
+      showToast(error instanceof Error ? error.message : 'Road routes could not be calculated.')
     } finally {
       setCalculating(false)
     }
@@ -89,28 +87,38 @@ export function LiveMapScreen() {
         <Panel title="Plant-to-mill distance" meta={<button className="text-button" type="button" disabled={!selectedPlant || calculating} onClick={() => void calculateAllRoutes()}>{calculating ? 'Calculating' : 'Calculate all roads'}</button>}>
           <div className="table-scroll">
             <table className="data-table compact-table">
-              <thead><tr><th>Plant / mill</th><th>Straight-line</th><th>Road / time</th><th>Action</th></tr></thead>
+              <thead><tr><th>Plant / mill</th><th>Straight-line</th><th>Road km</th><th>Drive time (min)</th><th>Action</th></tr></thead>
               <tbody>
                 {mills.map((mill) => {
                   const route = routeFor(mill)
                   const straight = selectedPlant ? distanceKm(selectedPlant.position, mill.position) : null
                   return (
-                    <tr key={mill.id}>
-                      <td><strong>{mill.name}</strong><small>Location schematic</small></td>
+                    <tr key={mill.id} className="route-select-row" onClick={() => void loadRoute(mill, false)}>
+                      <td>
+                        <button type="button" className="row-button" aria-label={`Calculate road route to ${mill.name}`} onClick={(event) => {
+                          event.stopPropagation()
+                          void loadRoute(mill, false)
+                        }}>{mill.name}</button>
+                        <small>Location schematic</small>
+                      </td>
                       <td>{straight === null ? 'Not set' : formatDistance(straight)}</td>
-                      <td>{!route
-                        ? 'Not calculated'
-                        : route.source === 'google'
-                          ? `${formatDistance(route.distanceKm)} / ${formatDuration(route.durationSeconds)}`
-                          : `${formatDistance(route.distanceKm)} straight-line / Road ETA unavailable`}</td>
-                      <td><button className="text-button" type="button" disabled={!selectedPlant} onClick={() => void loadRoute(mill, true)}>Get directions</button></td>
+                      <td>{route ? formatDistance(route.distanceKm) : 'Not calculated'}
+                        {route && <small>{route.source === 'osrm' ? 'OSRM road route' : route.source === 'estimated' ? 'Offline estimate' : route.source === 'google' ? 'Google road route' : 'Straight-line only'}</small>}
+                      </td>
+                      <td>{route
+                        ? route.durationSeconds === null ? 'Unavailable' : `${Math.round(route.durationSeconds / 60)} min`
+                        : 'Not calculated'}</td>
+                      <td><button className="text-button" type="button" disabled={!selectedPlant} onClick={(event) => {
+                        event.stopPropagation()
+                        void loadRoute(mill, true)
+                      }}>Get directions</button></td>
                     </tr>
                   )
                 })}
               </tbody>
             </table>
           </div>
-          <p className="panel-footnote">Source context: 15–85 km regional range. Pairwise road distances are not specified.</p>
+          <p className="panel-footnote">OSRM driving routes. Offline fallback: straight-line distance × 1.28, at 45 km/h.</p>
         </Panel>
       </div>
     </div>

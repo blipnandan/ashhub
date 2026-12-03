@@ -49,8 +49,10 @@ type MapViewProps = {
 }
 
 const defaultCenter: LatLng = { lat: 15.76, lng: 76.67 }
-const osmRoadTiles = 'https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png'
+const esriRoadTiles = 'https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}'
 const esriSatelliteTiles = 'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}'
+const esriRoadAttribution = '&copy; Esri, HERE, Garmin, USGS, NGA, EPA, USDA, NPS'
+const esriAttribution = '&copy; Esri &mdash; Source: Esri, Maxar, Earthstar Geographics'
 
 function haversineKm(a: LatLng, b: LatLng) {
   const radians = (value: number) => value * Math.PI / 180
@@ -302,6 +304,7 @@ function LeafletMap({
   mapType,
 }: MapViewProps & { mapType: 'roadmap' | 'satellite' }) {
   const [tileError, setTileError] = useState(false)
+  useEffect(() => setTileError(false), [mapType])
   const allMarkers: MapMarker[] = pin
     ? [...markers, { id: '__selected-pin__', name: 'Selected location', kind: 'batch', position: pin }]
     : markers
@@ -312,10 +315,8 @@ function LeafletMap({
       <LeafletEvents onPinSelect={onPinSelect} />
       <RecenterMap center={center} />
       <TileLayer
-        attribution={mapType === 'roadmap'
-          ? '&copy; OpenStreetMap contributors'
-          : 'Tiles &copy; Esri'}
-        url={mapType === 'roadmap' ? osmRoadTiles : esriSatelliteTiles}
+        attribution={mapType === 'roadmap' ? esriRoadAttribution : esriAttribution}
+        url={mapType === 'roadmap' ? esriRoadTiles : esriSatelliteTiles}
         eventHandlers={{ tileerror: () => setTileError(true) }}
       />
       {tileError && <span className="map-tile-alert">Map tiles unavailable</span>}
@@ -366,13 +367,6 @@ function LeafletMap({
 export default function MapView(props: MapViewProps) {
   const [provider, setProvider] = useState<'google' | 'leaflet'>('leaflet')
   const [mapType, setMapType] = useState<'roadmap' | 'satellite'>('roadmap')
-  const [fallbackLabel, setFallbackLabel] = useState(
-    !googleMapsKeyPresent
-      ? 'Google Maps key missing'
-      : !googleMapId
-        ? 'Google Maps Map ID missing'
-        : '',
-  )
   const onMapErrorRef = useRef(props.onMapError)
   onMapErrorRef.current = props.onMapError
 
@@ -383,7 +377,6 @@ export default function MapView(props: MapViewProps) {
       .then(() => { if (active) setProvider('google') })
       .catch(() => {
         if (!active) return
-        setFallbackLabel('Google Maps key missing')
         onMapErrorRef.current?.('Google Maps unavailable. Using Leaflet.')
       })
     return () => { active = false }
@@ -393,10 +386,13 @@ export default function MapView(props: MapViewProps) {
     <div className={`map-view ${props.className ?? ''}`}>
       <div className="map-view-tools">
         <div className="map-type-toggle" role="group" aria-label="Map type">
-          <button type="button" aria-pressed={mapType === 'roadmap'} onClick={() => setMapType('roadmap')}>Roadmap</button>
-          <button type="button" aria-pressed={mapType === 'satellite'} onClick={() => setMapType('satellite')}>Satellite</button>
+          <button type="button" aria-pressed={mapType === 'roadmap'} onClick={() => setMapType('roadmap')}>
+            {provider === 'google' ? 'Roadmap (Google)' : 'Roadmap (Esri)'}
+          </button>
+          <button type="button" aria-pressed={mapType === 'satellite'} onClick={() => setMapType('satellite')}>
+            {provider === 'google' ? 'Satellite (Google)' : 'Satellite (Esri)'}
+          </button>
         </div>
-        {fallbackLabel && <span className="map-fallback-label" role="status">{fallbackLabel}</span>}
       </div>
       {provider === 'google' ? (
         <GoogleMap {...props} mapType={mapType} />

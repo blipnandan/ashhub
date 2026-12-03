@@ -35,7 +35,7 @@ export default function PassportCard({ batch }: { batch: Batch }) {
         {qr ? <img src={qr} alt={`QR code for batch ${batch.id}`} width="112" height="112" /> : <span>{qrError || 'Creating QR'}</span>}
       </div>
       <div className="passport-facts">
-        <div><small>Generator</small><strong>{batch.sourceName}</strong></div>
+        <div><small>Feedstock Producer</small><strong>{batch.sourceName}</strong></div>
         <div><small>Material / grade</small><strong>{batch.material} / {batch.grade}</strong></div>
         <div><small>LOI / carbon metric</small><strong>{batch.metrics.loiPercent === null ? 'Not recorded' : `${batch.metrics.loiPercent}%`}</strong></div>
         <div><small>Moisture</small><strong>{batch.metrics.moisturePercent === null ? 'Not recorded' : `${batch.metrics.moisturePercent}%`}</strong></div>
@@ -44,7 +44,7 @@ export default function PassportCard({ batch }: { batch: Batch }) {
         <div><small>Salinity</small><strong>{batch.metrics.salinity ?? 'Not recorded'}</strong></div>
         <div><small>Weight</small><strong>{batch.weightTonnes} t</strong></div>
         <div><small>Hub</small><strong>{batch.custody.some((event) => event.status === 'At Hub' || event.status === 'Processed') ? 'Co-located hub' : 'Pending'}</strong></div>
-        <div><small>Destination</small><strong>{batch.status === 'Delivered' ? 'Buyer destination' : 'Pending'}</strong></div>
+        <div><small>Destination</small><strong>{batch.status === 'Delivered' ? 'Product Buyer destination' : 'Pending'}</strong></div>
       </div>
       <div className="custody-list">
         <h4>Chain of custody</h4>

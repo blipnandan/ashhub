@@ -2,6 +2,7 @@ import { lazy, Suspense } from 'react'
 import { NavLink, Navigate, Route, Routes, useLocation, useNavigate } from 'react-router-dom'
 import { ToastProvider } from './ToastContext'
 import { useAshhub } from './store'
+import { getRoleOption, roleOptions } from './roles'
 import type { Role } from './types'
 
 const Welcome = lazy(() => import('./screens/Welcome'))
@@ -19,19 +20,13 @@ const ModulesScreen = lazy(() => import('./screens/Shared').then((module) => ({ 
 const RegulatorScreen = lazy(() => import('./screens/Shared').then((module) => ({ default: module.RegulatorScreen })))
 const CertificateScreen = lazy(() => import('./screens/Certificate'))
 
-const roleOptions: { value: Role; label: string; home: string }[] = [
-  { value: 'generator', label: 'Generator', home: '/generator' },
-  { value: 'operator', label: 'Bio-Cart Operator', home: '/operator' },
-  { value: 'buyer', label: 'Buyer', home: '/buyer' },
-]
-
 const navigation: Record<Role, { label: string; to: string }[]> = {
   generator: [
-    { label: 'Overview', to: '/generator' },
-    { label: 'Log batch', to: '/generator/log-batch' },
-    { label: 'Stock ledger', to: '/generator/stock' },
-    { label: 'Plants', to: '/generator/plants' },
-    { label: 'Grade specs', to: '/generator/specs' },
+    { label: 'Overview', to: '/producer' },
+    { label: 'Log batch', to: '/producer/log-batch' },
+    { label: 'Stock ledger', to: '/producer/stock' },
+    { label: 'Plants', to: '/producer/plants' },
+    { label: 'Grade specs', to: '/producer/specs' },
   ],
   operator: [{ label: 'Route desk', to: '/operator' }],
   buyer: [
@@ -46,8 +41,10 @@ function Workspace() {
   const navigate = useNavigate()
   const location = useLocation()
   if (!role) return <Suspense fallback={<div className="loading-screen" role="status">Loading Ashhub</div>}><Welcome /></Suspense>
-  const roleInfo = roleOptions.find((item) => item.value === role) ?? roleOptions[0]
+  const roleInfo = getRoleOption(role)
   const activeSection = navigation[role]
+  const roleIndex = roleOptions.findIndex((item) => item.value === role)
+  const nextRole = roleOptions[(roleIndex + 1) % roleOptions.length]
   const sharedNavigation = [
     { label: 'Live map', to: '/live-map' },
     { label: 'Passport lookup', to: '/passport' },
@@ -55,9 +52,9 @@ function Workspace() {
     { label: 'CAB-OS modules', to: '/modules' },
   ]
 
-  const switchRole = (next: Role) => {
-    setRole(next)
-    navigate(roleOptions.find((item) => item.value === next)?.home ?? '/')
+  const switchRole = () => {
+    setRole(nextRole.value)
+    navigate(nextRole.home)
   }
   const isWorkspaceRoute = location.pathname === '/' || location.pathname === '/welcome'
 
@@ -78,7 +75,7 @@ function Workspace() {
         <nav className="sidebar-nav" aria-label="Workspace navigation">
           <span className="nav-heading">ROLE</span>
           {activeSection.map((item) => (
-            <NavLink key={item.to} to={item.to} end={item.to === '/generator' || item.to === '/buyer'}>
+            <NavLink key={item.to} to={item.to} end={item.to === '/producer' || item.to === '/buyer'}>
               {item.label}
             </NavLink>
           ))}
@@ -93,22 +90,31 @@ function Workspace() {
       </aside>
       <div className="workspace-frame">
         <header className="topbar">
-          <div className="breadcrumb"><span>Ashhub</span><b>/</b><strong>{roleInfo.label}</strong></div>
-          <label className="role-switcher">Role
-            <select value={role} onChange={(event) => switchRole(event.target.value as Role)}>
-              {roleOptions.map((item) => <option key={item.value} value={item.value}>{item.label}</option>)}
-            </select>
-          </label>
+          <div className="topbar-context">
+            <div className="breadcrumb"><span>Ashhub</span><b>/</b><strong>{roleInfo.label}</strong></div>
+            <span className="topbar-organization">{roleInfo.organization}</span>
+          </div>
+          <button
+            type="button"
+            className="role-switch-button"
+            aria-label={`Switch role to ${nextRole.label}`}
+            onClick={switchRole}
+          >Switch Role</button>
         </header>
         <main className="workspace-main" id="workspace-main" tabIndex={-1}>
           <Suspense fallback={<div className="loading-screen" role="status">Loading workspace</div>}>
             {isWorkspaceRoute ? <Navigate to={roleInfo.home} replace /> : (
               <Routes>
-                <Route path="/generator" element={<GeneratorDashboard />} />
-                <Route path="/generator/log-batch" element={<LogBatchScreen />} />
-                <Route path="/generator/stock" element={<StockScreen />} />
-                <Route path="/generator/plants" element={<PlantsScreen />} />
-                <Route path="/generator/specs" element={<GradeSpecsScreen />} />
+                <Route path="/producer" element={<GeneratorDashboard />} />
+                <Route path="/producer/log-batch" element={<LogBatchScreen />} />
+                <Route path="/producer/stock" element={<StockScreen />} />
+                <Route path="/producer/plants" element={<PlantsScreen />} />
+                <Route path="/producer/specs" element={<GradeSpecsScreen />} />
+                <Route path="/generator" element={<Navigate to="/producer" replace />} />
+                <Route path="/generator/log-batch" element={<Navigate to="/producer/log-batch" replace />} />
+                <Route path="/generator/stock" element={<Navigate to="/producer/stock" replace />} />
+                <Route path="/generator/plants" element={<Navigate to="/producer/plants" replace />} />
+                <Route path="/generator/specs" element={<Navigate to="/producer/specs" replace />} />
                 <Route path="/operator" element={<OperatorScreen />} />
                 <Route path="/buyer" element={<BuyerScreen />} />
                 <Route path="/buyer/orders" element={<OrdersScreen />} />

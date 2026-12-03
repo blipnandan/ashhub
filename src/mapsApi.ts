@@ -1,4 +1,5 @@
 import { importLibrary, setOptions } from '@googlemaps/js-api-loader'
+import { estimatedRoadRoute } from './geo'
 import type { LatLng, RouteResult } from './types'
 
 const apiKey = import.meta.env.VITE_GOOGLE_MAPS_API_KEY?.trim() ?? ''
@@ -7,11 +8,11 @@ export const googleMapId = import.meta.env.VITE_GOOGLE_MAPS_MAP_ID?.trim() ?? ''
 let libraryPromise: Promise<{
   maps: google.maps.MapsLibrary
   marker: google.maps.MarkerLibrary
-  routes: google.maps.RoutesLibrary
   geocoding: google.maps.GeocodingLibrary
 }> | null = null
 
 export const googleMapsKeyPresent = Boolean(apiKey)
+const osrmRouteUrl = 'https://router.project-osrm.org/route/v1/driving'
 
 export function loadGoogleLibraries() {
   if (!apiKey) return Promise.reject(new Error('Google Maps key missing.'))
@@ -20,9 +21,8 @@ export function loadGoogleLibraries() {
     libraryPromise = Promise.all([
       importLibrary('maps'),
       importLibrary('marker'),
-      importLibrary('routes'),
       importLibrary('geocoding'),
-    ]).then(([maps, marker, routes, geocoding]) => ({ maps, marker, routes, geocoding }))
+    ]).then(([maps, marker, geocoding]) => ({ maps, marker, geocoding }))
   }
   return libraryPromise
 }
@@ -42,28 +42,52 @@ export async function computeRoadRoute(
   destination: LatLng,
   waypoints: LatLng[] = [],
 ): Promise<RouteResult> {
-  const { routes } = await loadGoogleLibraries()
-  const response = await routes.Route.computeRoutes({
-    origin,
-    destination,
-    intermediates: waypoints.map((location) => ({ location })),
-    travelMode: 'DRIVING',
-    routingPreference: 'TRAFFIC_UNAWARE',
-    optimizeWaypointOrder: waypoints.length > 1,
-    fields: ['path', 'distanceMeters', 'durationMillis', 'optimizedIntermediateWaypointIndices'],
-  })
-  const route = response.routes?.[0]
-  if (!route?.distanceMeters || !route.durationMillis || !route.path?.length) {
-    throw new Error('No driving route was returned.')
-  }
-  return {
-    originId,
-    destinationId,
-    distanceKm: route.distanceMeters / 1000,
-    durationSeconds: route.durationMillis / 1000,
-    path: route.path.map((point) => ({ lat: point.lat, lng: point.lng })),
-    waypointOrder: route.optimizedIntermediateWaypointIndices ?? [],
-    cachedAt: new Date().toISOString(),
-    source: 'google',
+  const path = [origin, ...waypoints, destination]
+  const coordinates = path.map(({ lat, lng }) => `${lng},${lat}`).join(';')
+  const query = new URLSearchParams({ overview: 'full', geometries: 'geojson' })
+  const controller = new AbortController()
+  const timeoutId = window.setTimeout(() => controller.abort(), 8000)
+
+  try {
+    const response = await fetch(`${osrmRouteUrl}/${coordinates}?${query}`, {
+      headers: { Accept: 'application/json' },
+      signal: controller.signal,
+    })
+    if (!response.ok) throw new Error(`OSRM request failed with status ${response.status}.`)
+    const data = await response.json() as {
+      code?: string
+      routes?: {
+        distance?: number
+        duration?: number
+        geometry?: { coordinates?: [number, number][] }
+      }[]
+    }
+    const route = data.routes?.[0]
+    const distanceMeters = route?.distance
+    const durationSeconds = route?.duration
+    const routeCoordinates = route?.geometry?.coordinates
+    if (
+      data.code !== 'Ok' ||
+      typeof distanceMeters !== 'number' ||
+      !Number.isFinite(distanceMeters) ||
+      typeof durationSeconds !== 'number' ||
+      !Number.isFinite(durationSeconds) ||
+      !routeCoordinates?.length
+    ) {
+      throw new Error('OSRM returned no driving route.')
+    }
+    return {
+      originId,
+      destinationId,
+      distanceKm: distanceMeters / 1000,
+      durationSeconds,
+      path: routeCoordinates.map(([lng, lat]) => ({ lat, lng })),
+      cachedAt: new Date().toISOString(),
+      source: 'osrm',
+    }
+  } catch {
+    return estimatedRoadRoute(originId, origin, destinationId, destination, waypoints)
+  } finally {
+    window.clearTimeout(timeoutId)
   }
 }

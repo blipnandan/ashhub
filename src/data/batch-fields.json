@@ -1,6 +1,6 @@
 {
   "fields": [
-    { "key": "generatorId", "label": "Generator ID", "group": "source", "required": true },
+    { "key": "generatorId", "label": "Feedstock Producer ID", "group": "source", "required": true },
     { "key": "combustionParameters", "label": "Combustion parameters", "group": "source", "required": true },
     { "key": "moisture", "label": "Moisture (%)", "group": "metrics", "required": true },
     { "key": "carbonLoi", "label": "Unburned carbon / LOI (%)", "group": "metrics", "required": true },

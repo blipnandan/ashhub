@@ -86,6 +86,23 @@ export default function BuyerScreen() {
     }
   }
 
+  const reserveLot = (listing: Listing) => {
+    const inCart = cart.find((line) => line.listingId === listing.id)?.quantity ?? 0
+    const remaining = listing.quantity - inCart
+    if (remaining <= 0) {
+      showToast(`${listing.id} is already in your cart.`)
+      return
+    }
+    try {
+      addToCart(listing.id, remaining)
+      setSelectedId(listing.id)
+      setQuantity(String(listing.quantity))
+      showToast(`Full lot ${listing.id} added to cart. Checkout confirms the order.`)
+    } catch (error) {
+      showToast(error instanceof Error ? error.message : 'Lot could not be reserved.')
+    }
+  }
+
   const placeOrder = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault()
     try {
@@ -106,7 +123,7 @@ export default function BuyerScreen() {
 
   return (
     <div className="screen-stack">
-      <PageTitle eyebrow="Buyer workspace" title="Marketplace" detail={`${availableListings.length} demo-priced lots`} />
+      <PageTitle eyebrow="Product Buyer workspace" title="Marketplace" detail={`${availableListings.length} demo-priced lots`} />
       {confirmedOrderId && (
         <div className="confirmation-banner" role="status">
           <strong>Order confirmed</strong><span>{confirmedOrderId}</span><Link to="/buyer/orders">Track order</Link>
@@ -116,30 +133,46 @@ export default function BuyerScreen() {
       <div className="market-filter-row">
         <label>Grade<select value={gradeFilter} onChange={(event) => setGradeFilter(event.target.value as Grade | 'all')}><option value="all">All grades</option><option value="A">Grade A</option><option value="B">Grade B</option><option value="C">Grade C</option></select></label>
         <label>Product<select value={productFilter} onChange={(event) => setProductFilter(event.target.value)}><option value="all">All products</option>{products.map((product) => <option key={product} value={product}>{product}</option>)}</select></label>
-        <span className="demo-label">Demo prices / editable in Generator stock</span>
+        <span className="demo-label">Demo prices / SPCB and lab badges are sample records</span>
       </div>
       <div className="market-workspace">
         <Panel title="Available lots" meta={<span>{filtered.length} shown</span>}>
           <div className="table-scroll market-table-scroll">
             <table className="data-table compact-table">
-              <thead><tr><th>Lot / grade</th><th>Product</th><th>Qty</th><th>Source</th><th>Straight-line</th><th>Demo price / unit</th></tr></thead>
+              <thead><tr><th>Lot / grade</th><th>Product</th><th>Qty</th><th>Source</th><th>Straight-line</th><th>Demo price / unit</th><th>Reserve</th></tr></thead>
               <tbody>
                 {filtered.map((listing) => {
                   const batch = batches.find((item) => item.id === listing.batchId)
                   const site = plants.find((item) => item.id === batch?.sourceId)
                   const distance = buyerPosition && batch ? distanceKm(buyerPosition, batch.position) : null
+                  const reservedInCart = (cart.find((line) => line.listingId === listing.id)?.quantity ?? 0) >= listing.quantity
                   return (
                     <tr key={listing.id} className={listing.id === selectedListing?.id ? 'row-selected' : ''}>
-                      <td><button className="row-button" type="button" onClick={() => { setSelectedId(listing.id); setQuantity('1') }}>{listing.id}</button><small><ProductTag grade={listing.grade} /></small></td>
+                      <td>
+                        <button className="row-button" type="button" onClick={() => { setSelectedId(listing.id); setQuantity('1') }}>{listing.id}</button>
+                        <small><ProductTag grade={listing.grade} /></small>
+                        <div className="market-badges market-badges-compact" aria-label="Sample compliance records">
+                          <span>SPCB demo</span><span>Lab demo</span>
+                        </div>
+                      </td>
                       <td>{listing.product}</td>
                       <td>{listing.quantity} {listing.unit}</td>
                       <td>{site?.name ?? 'Unknown'}</td>
                       <td>{distance === null ? 'Set location' : formatDistance(distance)}</td>
                       <td>{money(listing.priceDemo, listing.unit)}<small>Demo price</small></td>
+                      <td>
+                        <button
+                          className="button button-outline reserve-button"
+                          type="button"
+                          disabled={reservedInCart}
+                          aria-label={`Reserve full lot ${listing.id}`}
+                          onClick={() => reserveLot(listing)}
+                        >{reservedInCart ? 'In cart' : 'Reserve'}</button>
+                      </td>
                     </tr>
                   )
                 })}
-                {!filtered.length && <tr><td className="empty-row" colSpan={6}>No matching priced lots</td></tr>}
+                {!filtered.length && <tr><td className="empty-row" colSpan={7}>No matching priced lots</td></tr>}
               </tbody>
             </table>
           </div>
@@ -162,6 +195,9 @@ export default function BuyerScreen() {
             {selectedListing && selectedBatch ? (
               <div className="lot-detail">
                 <div className="lot-title"><strong>{selectedListing.product}</strong><span>{selectedListing.quantity} {selectedListing.unit}</span></div>
+                <div className="market-badges" aria-label="Sample compliance records">
+                  <span>SPCB demo record</span><span>Lab demo report</span>
+                </div>
                 <div className="lot-spec"><span>Grade profile</span><strong>{selectedBatch.profile.carbon ?? selectedBatch.profile.bagasseRoute ?? 'Not recorded'}</strong></div>
                 <div className="lot-spec"><span>Feedstock</span><strong>{selectedBatch.material} / {selectedBatch.sourceName}</strong></div>
                 <div className="lot-spec"><span>Demo price</span><strong>{money(selectedListing.priceDemo, selectedListing.unit)}</strong></div>
@@ -214,7 +250,7 @@ export default function BuyerScreen() {
         <Panel title="My orders" meta={<Link className="text-link" to="/buyer/orders">All orders</Link>}>
           <div className="table-scroll">
             <table className="data-table compact-table">
-              <thead><tr><th>Order</th><th>Buyer</th><th>Status</th><th>Certificate</th></tr></thead>
+              <thead><tr><th>Order</th><th>Product Buyer</th><th>Status</th><th>Certificate</th></tr></thead>
               <tbody>
                 {orders.slice(0, 5).map((order) => <tr key={order.id}><td>{order.id}<small>{formatTimestamp(order.placedAt)}</small></td><td>{order.company}</td><td><StatusTag value={orderStatusFor(order, batches)} /></td><td><Link to={`/certificate/${order.id}`}>Open</Link></td></tr>)}
                 {!orders.length && <tr><td className="empty-row" colSpan={4}>No orders yet</td></tr>}
@@ -232,7 +268,7 @@ export function OrdersScreen() {
   const batches = useAshhub((state) => state.batches)
   return (
     <div className="screen-stack">
-      <PageTitle eyebrow="Buyer workspace" title="My orders" detail="Shared live batch status" />
+      <PageTitle eyebrow="Product Buyer workspace" title="My orders" detail="Shared live batch status" />
       <Panel title="Order tracking" meta={<span>{orders.length} orders</span>}>
         <div className="table-scroll">
           <table className="data-table compact-table">

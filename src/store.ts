@@ -2,6 +2,7 @@ import { create } from 'zustand'
 import { createJSONStorage, persist } from 'zustand/middleware'
 import seedData from './data/seed.json'
 import { classifyGrade, gradeSpecs } from './content'
+import { pondRiskFor } from './pondRisk'
 import type {
   Batch,
   BatchStatus,
@@ -25,6 +26,7 @@ type SeedData = {
   plants: Facility[]
   batches: SeedBatch[]
   listings: Listing[]
+  demoOrders: Order[]
   pickupRequests: Omit<PickupRequest, 'sourceName' | 'position'>[]
   ponds: Pond[]
 }
@@ -43,14 +45,21 @@ const statusSequence: BatchStatus[] = [
   'Delivered',
 ]
 const eventActor: Record<BatchStatus, string> = {
-  Generated: 'Generator',
-  Stored: 'Generator',
-  Collected: 'Bio-Cart Operator',
+  Generated: 'Feedstock Producer',
+  Stored: 'Feedstock Producer',
+  Collected: 'Logistics Partner',
   'At Hub': 'Co-located Hub',
   Processed: 'Co-located Hub',
-  Listed: 'Generator',
-  Sold: 'Buyer',
-  Delivered: 'Bio-Cart Operator',
+  Listed: 'Feedstock Producer',
+  Sold: 'Product Buyer',
+  Delivered: 'Logistics Partner',
+}
+const legacyActorLabels: Record<string, string> = {
+  Generator: 'Feedstock Producer',
+  'Bio-Cart Operator': 'Logistics Partner',
+  'Bio-Cart operator': 'Logistics Partner',
+  Buyer: 'Product Buyer',
+  'Demo operator': 'Shakti Fleet BC-04',
 }
 const now = () => new Date().toISOString()
 const makeId = (prefix: string) =>
@@ -61,10 +70,10 @@ function eventFor(status: BatchStatus, at: string, location: string): CustodyEve
 }
 
 function statusLocation(batch: Pick<Batch, 'sourceName'>, status: BatchStatus) {
-  if (status === 'Delivered') return 'Buyer destination'
+  if (status === 'Delivered') return 'Product Buyer destination'
   if (status === 'At Hub' || status === 'Processed') return 'Co-located hub'
   if (status === 'Listed') return 'Marketplace'
-  if (status === 'Sold') return 'Buyer order'
+  if (status === 'Sold') return 'Product Buyer order'
   return batch.sourceName
 }
 
@@ -97,6 +106,7 @@ const seededPickups: PickupRequest[] = seed.pickupRequests.map((pickup) => {
   if (!source) throw new Error(`Unknown source facility in pickup ${pickup.id}.`)
   return { ...pickup, sourceName: source.name, position: source.position }
 })
+const seededOrders = seed.demoOrders
 
 function batchStatusEvent(batch: Batch, status: BatchStatus, location = statusLocation(batch, status)): Batch {
   return {
@@ -129,7 +139,7 @@ type AshhubState = {
   checkout: (details: CheckoutDetails) => Order
   setPickupStatus: (id: string, status: PickupStatus) => void
   addEarning: (runId: string, amount: number) => void
-  setPondReading: (id: string, fillPercent: number, risk: 'normal' | 'high') => void
+  setPondReading: (id: string, fillPercent: number) => void
   cacheDistance: (key: string, result: RouteResult) => void
 }
 
@@ -143,7 +153,7 @@ export const useAshhub = create<AshhubState>()(
       pickupRequests: seededPickups,
       ponds: seed.ponds,
       cart: [],
-      orders: [],
+      orders: seededOrders,
       earnings: [],
       distanceCache: {},
       role: null,
@@ -304,7 +314,7 @@ export const useAshhub = create<AshhubState>()(
         set((state) => ({
           pickupRequests: state.pickupRequests.map((item) =>
             item.id === id
-              ? { ...item, status, acceptedBy: status === 'Open' ? null : 'Bio-Cart operator' }
+              ? { ...item, status, acceptedBy: status === 'Open' ? null : 'Shakti Fleet BC-04' }
               : item,
           ),
           batches: nextBatchStatus && pickup.batchId
@@ -320,13 +330,13 @@ export const useAshhub = create<AshhubState>()(
           earnings: [{ id: makeId('PAY'), runId, amount, at: now() }, ...state.earnings],
         }))
       },
-      setPondReading: (id, fillPercent, risk) => {
+      setPondReading: (id, fillPercent) => {
         if (!Number.isFinite(fillPercent) || fillPercent < 0 || fillPercent > 100) {
           throw new Error('Fill level must be from 0 to 100%.')
         }
         set((state) => ({
           ponds: state.ponds.map((pond) =>
-            pond.id === id ? { ...pond, fillPercent, risk, updatedAt: now() } : pond,
+            pond.id === id ? { ...pond, fillPercent, risk: pondRiskFor(fillPercent), updatedAt: now() } : pond,
           ),
         }))
       },
@@ -335,8 +345,51 @@ export const useAshhub = create<AshhubState>()(
     }),
     {
       name: 'ashhub-local-v1',
-      version: 1,
+      version: 3,
       storage: createJSONStorage(() => localStorage),
+      migrate: (persistedState) => {
+        const persisted = persistedState && typeof persistedState === 'object' && !Array.isArray(persistedState)
+          ? persistedState as Partial<AshhubState>
+          : {}
+        const existingOrders = persisted.orders ?? []
+        const demoOrders = seededOrders.filter((demoOrder) =>
+          !existingOrders.some((order) => order.id === demoOrder.id),
+        )
+        const batches = persisted.batches?.map((batch) => ({
+          ...batch,
+          custody: batch.custody.map((event) => ({
+            ...event,
+            actor: legacyActorLabels[event.actor] ?? event.actor,
+            location: event.location === 'Buyer destination'
+              ? 'Product Buyer destination'
+              : event.location === 'Buyer order'
+                ? 'Product Buyer order'
+                : event.location,
+          })),
+        }))
+        const pickupRequests = persisted.pickupRequests?.map((pickup) => ({
+          ...pickup,
+          acceptedBy: pickup.acceptedBy && legacyActorLabels[pickup.acceptedBy]
+            ? legacyActorLabels[pickup.acceptedBy]
+            : pickup.acceptedBy,
+        }))
+        const ponds = persisted.ponds?.map((pond) => {
+          if (pond.fillPercent === null) {
+            const sample = seed.ponds.find((item) => item.id === pond.id)
+            return sample
+              ? { ...pond, fillPercent: sample.fillPercent, risk: sample.risk }
+              : pond
+          }
+          return { ...pond, risk: pondRiskFor(pond.fillPercent) }
+        })
+        return {
+          ...persisted,
+          ...(batches ? { batches } : {}),
+          ...(pickupRequests ? { pickupRequests } : {}),
+          ...(ponds ? { ponds } : {}),
+          orders: [...demoOrders, ...existingOrders],
+        }
+      },
     },
   ),
 )

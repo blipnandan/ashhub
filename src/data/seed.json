@@ -39,28 +39,43 @@
     { "id": "CAB-DEMO-018", "material": "ash", "sourceId": "rtps", "weightTonnes": 15.0, "metrics": { "loiPercent": 4.3, "moisturePercent": 7.1, "silicaAluminaRatio": 2.1, "salinity": 0.3 }, "profile": { "carbon": "low", "silica": "high", "salinity": "other", "ashCharacter": "oxidized" }, "grade": "A", "product": "Eco-Bricks", "status": "Generated", "createdAt": "2026-11-30T09:00:00+05:30" }
   ],
   "listings": [
-    { "id": "LIST-001", "batchId": "CAB-DEMO-001", "product": "Eco-Bricks", "grade": "A", "quantity": 18.5, "unit": "tonne", "priceDemo": 7800, "available": true },
+    { "id": "LIST-001", "batchId": "CAB-DEMO-001", "product": "Eco-Bricks", "grade": "A", "quantity": 18.5, "unit": "tonne", "priceDemo": 7800, "available": false },
     { "id": "LIST-002", "batchId": "CAB-DEMO-002", "product": "Pavers", "grade": "A", "quantity": 22.0, "unit": "tonne", "priceDemo": 8200, "available": true },
     { "id": "LIST-003", "batchId": "CAB-DEMO-003", "product": "Eco-Bricks", "grade": "A", "quantity": 16.0, "unit": "tonne", "priceDemo": 7600, "available": true },
     { "id": "LIST-004", "batchId": "CAB-DEMO-004", "product": "Pavers", "grade": "A", "quantity": 14.0, "unit": "tonne", "priceDemo": 8100, "available": true },
     { "id": "LIST-005", "batchId": "CAB-DEMO-005", "product": "Biodegradable Pots", "grade": "B", "quantity": 750, "unit": "unit", "priceDemo": 18, "available": true },
-    { "id": "LIST-006", "batchId": "CAB-DEMO-006", "product": "Pond Blankets", "grade": "B", "quantity": 11.0, "unit": "tonne", "priceDemo": 5400, "available": true },
+    { "id": "LIST-006", "batchId": "CAB-DEMO-006", "product": "Pond Blankets", "grade": "B", "quantity": 11.0, "unit": "tonne", "priceDemo": 5400, "available": false },
     { "id": "LIST-007", "batchId": "CAB-DEMO-007", "product": "Biodegradable Pots", "grade": "B", "quantity": 620, "unit": "unit", "priceDemo": 22, "available": true },
     { "id": "LIST-008", "batchId": "CAB-DEMO-008", "product": "Filtration Cartridges", "grade": "C", "quantity": 480, "unit": "unit", "priceDemo": 310, "available": true },
     { "id": "LIST-009", "batchId": "CAB-DEMO-009", "product": "Dehydration Pods", "grade": "C", "quantity": 360, "unit": "unit", "priceDemo": 185, "available": true },
     { "id": "LIST-010", "batchId": "CAB-DEMO-010", "product": "Filtration Cartridges", "grade": "C", "quantity": 520, "unit": "unit", "priceDemo": 295, "available": true }
   ],
+  "demoOrders": [
+    {
+      "id": "ORD-DEMO-BC04",
+      "name": "Demo buyer",
+      "company": "Deccan Eco-Bricks & Nursery",
+      "address": "Demo destination",
+      "lines": [
+        { "listingId": "LIST-001", "batchId": "CAB-DEMO-001", "product": "Eco-Bricks", "grade": "A", "quantity": 18.5, "unit": "tonne", "priceDemo": 7800 },
+        { "listingId": "LIST-006", "batchId": "CAB-DEMO-006", "product": "Pond Blankets", "grade": "B", "quantity": 11, "unit": "tonne", "priceDemo": 5400 }
+      ],
+      "placedAt": "2026-12-03T08:30:00+05:30",
+      "status": "In Transit",
+      "demo": true
+    }
+  ],
   "pickupRequests": [
     { "id": "PICK-001", "village": "Village collection 01", "sourceId": "mill-01", "weightTonnes": 2.5, "status": "Open", "batchId": null, "acceptedBy": null, "demo": true },
     { "id": "PICK-002", "village": "Village collection 02", "sourceId": "mill-02", "weightTonnes": 1.8, "status": "Open", "batchId": null, "acceptedBy": null, "demo": true },
-    { "id": "PICK-003", "village": "Village collection 03", "sourceId": "mill-03", "weightTonnes": 3.2, "status": "Accepted", "batchId": null, "acceptedBy": "Demo operator", "demo": true },
-    { "id": "PICK-004", "village": "Village collection 04", "sourceId": "mill-04", "weightTonnes": 1.4, "status": "Picked Up", "batchId": "CAB-DEMO-012", "acceptedBy": "Demo operator", "demo": true }
+    { "id": "PICK-003", "village": "Village collection 03", "sourceId": "mill-03", "weightTonnes": 3.2, "status": "Accepted", "batchId": null, "acceptedBy": "Shakti Fleet BC-04", "demo": true },
+    { "id": "PICK-004", "village": "Village collection 04", "sourceId": "mill-04", "weightTonnes": 1.4, "status": "Picked Up", "batchId": "CAB-DEMO-012", "acceptedBy": "Shakti Fleet BC-04", "demo": true }
   ],
   "ponds": [
-    { "id": "POND-KUDGI", "plantId": "kudgi", "name": "Ash pond", "fillPercent": null, "risk": "unrated", "updatedAt": null },
-    { "id": "POND-RTPS", "plantId": "rtps", "name": "Ash pond", "fillPercent": null, "risk": "unrated", "updatedAt": null },
-    { "id": "POND-YTPS", "plantId": "ytps", "name": "Ash pond", "fillPercent": null, "risk": "unrated", "updatedAt": null },
-    { "id": "POND-BTPS", "plantId": "btps", "name": "Ash pond", "fillPercent": null, "risk": "unrated", "updatedAt": null },
-    { "id": "POND-TORANAGALLU", "plantId": "toranagallu", "name": "Ash pond", "fillPercent": null, "risk": "unrated", "updatedAt": null }
+    { "id": "POND-KUDGI", "plantId": "kudgi", "name": "Ash pond", "fillPercent": 82, "risk": "high", "updatedAt": null },
+    { "id": "POND-RTPS", "plantId": "rtps", "name": "Ash pond", "fillPercent": 76, "risk": "moderate", "updatedAt": null },
+    { "id": "POND-YTPS", "plantId": "ytps", "name": "Ash pond", "fillPercent": 64, "risk": "normal", "updatedAt": null },
+    { "id": "POND-BTPS", "plantId": "btps", "name": "Ash pond", "fillPercent": 58, "risk": "normal", "updatedAt": null },
+    { "id": "POND-TORANAGALLU", "plantId": "toranagallu", "name": "Ash pond", "fillPercent": 71, "risk": "moderate", "updatedAt": null }
   ]
 }

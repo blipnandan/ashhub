@@ -84,7 +84,7 @@ export type Pond = {
   plantId: string
   name: string
   fillPercent: number | null
-  risk: 'unrated' | 'normal' | 'high'
+  risk: 'unrated' | 'normal' | 'moderate' | 'high'
   updatedAt: string | null
 }
 export type CartLine = { listingId: string; quantity: number }
@@ -121,5 +121,5 @@ export type RouteResult = {
   path: LatLng[]
   waypointOrder?: number[]
   cachedAt: string
-  source: 'google' | 'straight-line'
+  source: 'google' | 'osrm' | 'estimated' | 'straight-line'
 }

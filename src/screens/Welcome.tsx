@@ -1,7 +1,9 @@
-import { useEffect, useRef } from 'react'
+import { useEffect, useRef, useState, type FormEvent } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { useAshhub } from '../store'
 import { useToast } from '../ToastContext'
+import { getRoleOption, roleOptions } from '../roles'
+import type { Role } from '../types'
 
 type Particle = {
   x: number
@@ -124,25 +126,57 @@ function ParticleField() {
   return <canvas className="particle-field" aria-hidden="true" ref={canvasRef} />
 }
 
-const roles = [
-  { role: 'generator' as const, label: 'Generator', detail: 'Log batches and track stock' },
-  { role: 'operator' as const, label: 'Bio-Cart Operator', detail: 'Accept pickups and run routes' },
-  { role: 'buyer' as const, label: 'Buyer', detail: 'Browse lots and track orders' },
-]
-
 export default function Welcome() {
   const navigate = useNavigate()
   const setRole = useAshhub((state) => state.setRole)
-  const indiaContext = useAshhub((state) => state.indiaContext)
   const showToast = useToast()
+  const [loginRole, setLoginRole] = useState<Role | null>(null)
+  const [email, setEmail] = useState('')
+  const [password, setPassword] = useState('')
+  const [loginError, setLoginError] = useState('')
+  const loginOption = loginRole ? getRoleOption(loginRole) : null
 
-  const enter = (role: (typeof roles)[number]['role']) => {
+  useEffect(() => {
+    if (!loginOption) return
+    const closeOnEscape = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') setLoginRole(null)
+    }
+    window.addEventListener('keydown', closeOnEscape)
+    return () => window.removeEventListener('keydown', closeOnEscape)
+  }, [loginOption])
+
+  const openLogin = (role: Role) => {
+    setLoginRole(role)
+    setEmail('')
+    setPassword('')
+    setLoginError('')
+  }
+
+  const enter = (role: Role) => {
     setRole(role)
-    navigate(`/${role}`)
+    navigate(getRoleOption(role).home)
+  }
+
+  const signIn = (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault()
+    if (!loginOption) return
+    if (email.trim().toLowerCase() !== loginOption.email || password !== loginOption.password) {
+      setLoginError('Email or password is not recognized.')
+      return
+    }
+    enter(loginOption.value)
+  }
+
+  const fillDemoCredentials = () => {
+    if (!loginOption) return
+    setEmail(loginOption.email)
+    setPassword(loginOption.password)
+    enter(loginOption.value)
   }
 
   return (
     <main className="welcome-screen">
+      <div className="welcome-pattern" aria-hidden="true" />
       <ParticleField />
       <div className="welcome-inner">
         <header className="welcome-top">
@@ -153,12 +187,12 @@ export default function Welcome() {
           <p className="eyebrow">Circular materials exchange / traceability</p>
           <h1>Ashhub</h1>
           <p className="welcome-tagline">Move ash and bagasse from source to verified use.</p>
-          <div className="role-entry" aria-label="Choose your workspace">
-            {roles.map((item) => (
-              <button type="button" className="role-button" key={item.role} onClick={() => enter(item.role)}>
+          <div className="role-entry" role="group" aria-label="Choose your workspace">
+            {roleOptions.map((item) => (
+              <button type="button" className="role-button" key={item.value} onClick={() => openLogin(item.value)}>
                 <strong>{item.label}</strong>
-                <span>{item.detail}</span>
-                <i aria-hidden="true">Enter</i>
+                <span>{item.subtitle}</span>
+                <i aria-hidden="true">Sign in</i>
               </button>
             ))}
           </div>
@@ -168,19 +202,57 @@ export default function Welcome() {
           <span className="cluster-b">Grade B</span>
           <span className="cluster-c">Grade C</span>
         </div>
-        <section className="source-strip" aria-label="Blueprint context">
-          {indiaContext.map((item) => (
-            <div key={item.label}>
-              <strong>{item.value}</strong>
-              <span>{item.label}</span>
-            </div>
-          ))}
-        </section>
         <div className="welcome-footer">
-          <span>Co-located coal ash and sugarcane bagasse valorization</span>
           <button type="button" onClick={() => showToast('Seed records and prices are demo data.')}>Demo data</button>
         </div>
       </div>
+      {loginOption && (
+        <div className="login-backdrop" onMouseDown={(event) => {
+          if (event.target === event.currentTarget) setLoginRole(null)
+        }}>
+          <section
+            className="login-card"
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="login-title"
+            aria-describedby="login-description"
+          >
+            <header className="login-card-heading">
+              <div>
+                <span className="login-kicker">Demo workspace</span>
+                <h2 id="login-title">{loginOption.label}</h2>
+                <p id="login-description">{loginOption.subtitle}</p>
+                <strong>{loginOption.organization}</strong>
+              </div>
+              <button type="button" className="login-close" onClick={() => setLoginRole(null)}>Cancel</button>
+            </header>
+            <form className="login-form" onSubmit={signIn}>
+              <label>Work Email / ID
+                <input
+                  type="text"
+                  autoComplete="username"
+                  autoFocus
+                  required
+                  value={email}
+                  onChange={(event) => { setEmail(event.target.value); setLoginError('') }}
+                />
+              </label>
+              <label>Password
+                <input
+                  type="password"
+                  autoComplete="current-password"
+                  required
+                  value={password}
+                  onChange={(event) => { setPassword(event.target.value); setLoginError('') }}
+                />
+              </label>
+              {loginError && <p className="login-error" role="alert">{loginError}</p>}
+              <button type="submit" className="login-submit">Sign In</button>
+              <button type="button" className="login-demo" onClick={fillDemoCredentials}>Fill Demo Credentials</button>
+            </form>
+          </section>
+        </div>
+      )}
     </main>
   )
 }

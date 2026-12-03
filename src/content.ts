@@ -35,7 +35,7 @@ export const moduleSpecs = [
   {
     gap: 'Chain of custody',
     module: 'Source-to-sink digital batch passport',
-    coverage: 'Generator, combustion, moisture/carbon, weight, GPS, hub and destination.',
+    coverage: 'Feedstock Producer, combustion, moisture/carbon, weight, GPS, hub and destination.',
   },
   {
     gap: 'Quality variability',

@@ -26,7 +26,7 @@ export default function CertificateScreen() {
       />
       <Panel title="Order record" meta={<StatusTag value={status} />}>
         <div className="certificate-facts">
-          <div><small>Buyer</small><strong>{order.name}</strong></div>
+          <div><small>Product Buyer</small><strong>{order.name}</strong></div>
           <div><small>Company</small><strong>{order.company}</strong></div>
           <div><small>Destination</small><strong>{order.address}</strong></div>
           <div><small>Placed</small><strong>{formatTimestamp(order.placedAt)}</strong></div>

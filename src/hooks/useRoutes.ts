@@ -1,6 +1,6 @@
 import { useCallback, useState } from 'react'
 import { computeRoadRoute } from '../mapsApi'
-import { distanceKm, optimizeStopsByProximity, straightLineRoute } from '../geo'
+import { distanceKm, estimatedRoadRoute } from '../geo'
 import { useAshhub } from '../store'
 import { useToast } from '../ToastContext'
 import type { Facility, LatLng, RouteResult } from '../types'
@@ -15,9 +15,12 @@ export function useRoutes() {
     origin: Facility | { id: string; position: LatLng },
     destination: Facility | { id: string; position: LatLng },
     stops: { id: string; position: LatLng }[] = [],
+    notifyFallback = true,
   ) => {
-    const key = `${origin.id}:${stops.map((stop) => stop.id).join(',')}:${destination.id}`
-    if (!stops.length && cache[key]?.source === 'google') {
+    const key = stops.length
+      ? `${origin.id}:${stops.map((stop) => stop.id).join(',')}:${destination.id}`
+      : `${origin.id}::${destination.id}`
+    if (cache[key]?.source === 'osrm') {
       setActiveRoute(cache[key])
       return cache[key]
     }
@@ -31,21 +34,21 @@ export function useRoutes() {
       )
       cacheDistance(key, result)
       setActiveRoute(result)
+      if (result.source === 'estimated' && notifyFallback) {
+        showToast('OSRM unavailable. Offline estimate shown.')
+      }
       return result
-    } catch (error) {
-      const orderedStops = optimizeStopsByProximity(origin.position, stops.map((stop) => stop.position))
-      const fallback = straightLineRoute(
+    } catch {
+      const fallback = estimatedRoadRoute(
         origin.id,
         origin.position,
         destination.id,
         destination.position,
-        orderedStops,
+        stops.map((stop) => stop.position),
       )
+      cacheDistance(key, fallback)
       setActiveRoute(fallback)
-      const message = error instanceof Error && error.message.toLowerCase().includes('key')
-        ? 'Google Maps key missing. Straight-line route shown.'
-        : 'Road route unavailable. Straight-line route shown.'
-      showToast(message)
+      if (notifyFallback) showToast('Road route error. Offline estimate shown.')
       return fallback
     }
   }, [cache, cacheDistance, showToast])
